@@ -1,0 +1,32 @@
+// traducerea cu Claude, cu raspunsuri simulate
+const { open, check, end, SPEECH } = require('./lib');
+const H = { 'access-control-allow-origin':'*', 'access-control-allow-headers':'*' };
+(async () => {
+  const p = await open({ init:SPEECH, ls:{ prefs:{ levels:['A1'] }, aiHistory:[{ id:1.7e12, originalText:'<i>vechi</i>', translatedText:'[EL] Παλιό.\n[RO] Vechi.', source:'text' }] } });
+  let answer = { status:200, body:{ content:[{ type:'text', text:'[EL] Θέλω έναν καφέ.\n[RO] Vreau o <b>cafea</b>.' }] } }, sent = null;
+  await p.context().route('**api.anthropic.com/**', r => { if(r.request().method() === 'OPTIONS') return r.fulfill({ status:204, headers:H }); sent = r.request(); return r.fulfill({ status:answer.status, headers:H, contentType:'application/json', body:JSON.stringify(answer.body) }); });
+  await p.click('[data-tab=vorbeste]'); await p.click('#openAiBtn');
+  await p.fill('#aiInputText', 'Vreau o cafea'); await p.click('#aiTranslateBtn');
+  check('fara cheie: explica si nu trimite', /cheia/i.test(await p.textContent('#aiStatus')) && !sent);
+  await p.click('#aiTabs [data-view=help]'); await p.fill('#claudeApiKeyInput', 'sk-ant-abc'); await p.click('#testClaudeBtn'); await p.waitForFunction(() => /Merge/.test(claudeTestStatus.textContent));
+  await p.click('#aiTabs [data-view=translate]'); await p.click('#aiTranslateBtn'); await p.waitForSelector('#aiResult:not([hidden])');
+  check('traducerea apare, fara HTML strain', /Θέλω έναν καφέ/.test(await p.textContent('#aiResultBox')) && !(await p.$('#aiResultBox b')));
+  check('cererea', sent.headers()['x-api-key'] === 'sk-ant-abc' && /Vreau o cafea/.test(sent.postData()));
+  await p.click('#ai-translate [data-ai=say]'); check('se aude numai greaca', (await p.evaluate(() => __utt.pop())) === 'Θέλω έναν καφέ.');
+  answer = { status:401, body:{ error:{ message:'invalid' } } }; await p.click('#aiTranslateBtn'); await p.waitForFunction(() => /nu e bună/.test(aiStatus.textContent));
+  check('cheie gresita: mesaj clar', true);
+  await p.fill('#aiInputText', ''); await p.click('#aiVoiceRow [data-lang=el]'); await p.evaluate(() => __recs.pop().say('πού είναι ο σταθμός'));
+  check('dictare greaca, cu semnul grecesc al intrebarii', await p.inputValue('#aiInputText') === 'Πού είναι ο σταθμός;', await p.inputValue('#aiInputText'));
+  await p.click('#aiTabs [data-view=history]');
+  check('istoricul vechi si cel nou', (await p.$$('#histList .row')).length === 2 && !(await p.$('#histList i')));
+  await p.click('#histList .row:last-child'); check('detaliul', /Παλιό/.test(await p.textContent('#detailBox')));
+  await p.click('#aiTabs [data-view=history]'); await p.click('#histPick'); await p.click('#histList .row'); await p.click('#histDel');
+  check('stergere pe alese', (await p.ls('aiHistory')).length === 1);
+  await p.setInputFiles('#histFile', { name:'h.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify([{ id:5, originalText:'a', translatedText:'[EL] λουκουμάδες λουκουμάδες' }, { id:'x' }])) }); await p.waitForFunction(() => /Adăugate: 1/.test(histStatus.textContent));
+  await p.click('#freqBtn'); await p.click('#freqBox .chip');
+  check('cuvant frecvent, trimis la adaugare', await p.inputValue('#addEl') === 'λουκουμάδες');
+  await p.fill('#addRo', 'gogoși'); await p.click('#addSave');
+  check('dupa adaugare ramane istoricul deschis', await p.isVisible('#ai-history') && !(await p.$('#freqBox .chip')) && (await p.ls('myWords')).length === 1);
+  check('fara erori', !p.errs.length, p.errs);
+  await p.done(); end();
+})();

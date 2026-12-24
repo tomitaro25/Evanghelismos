@@ -1,13 +1,14 @@
 {
-  "name": "Ευαγγελισμός — Ελληνικά ⇄ Română (Buna Vestire)",
+  "name": "Ευαγγελισμός: învață greaca",
   "short_name": "Ευαγγελισμός",
-  "description": "Flashcards pentru vocabular grec-român, niveluri A1-B2, cu liste proprii încărcabile.",
+  "description": "Greaca de zi cu zi și cuvintele bisericii, pentru vorbitorii de română. Merge și fără internet.",
+  "lang": "ro",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2E9D8",
-  "theme_color": "#F2E9D8",
+  "background_color": "#EDF4F8",
+  "theme_color": "#EDF4F8",
   "icons": [
     {
       "src": "icon-192.png",
