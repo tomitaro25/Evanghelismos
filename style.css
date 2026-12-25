@@ -265,3 +265,7 @@ a.btn-block, a.row{ text-decoration:none; color:var(--ink); }
 /* cifrele lui Alegreya coboara sub rand, iar zeroul seamana cu „o”: le lasam pe seama lui Commissioner (unicode-range, sus) */
 #situations, #trainers{ grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 #firstPick .go{ margin-top:0; } label.sheet-label{ display:block; } .chip .i{ margin-right:6px; }
+.hero .home-head h1{ font-size:clamp(22px, calc((100vw - 188px) * .18), 38px); } /* titlul incape langa trei butoane */
+.intro{ flex:0 0 auto; margin:0 0 10px; padding:10px 14px; border-radius:var(--r); background:var(--card-bg); border:1px solid var(--line); font-size:1rem; line-height:1.45; }
+#guideSheet .sheet-group{ margin-bottom:8px; } #guideSheet summary{ padding:8px 0; gap:12px; } #guideSheet summary::after{ flex:none; } #guideSheet .help-text .btn-block{ margin:4px 0 10px; }
+.intro ~ .fisa{ min-height:190px; } /* cu explicatia deasupra, variantele raman pe ecran */

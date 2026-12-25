@@ -1,6 +1,6 @@
 /* Ευαγγελισμός: greaca pentru vorbitorii de romana. Datele sunt in vocab-data.js si greek-data.js, partea
    comuna cu aplicatiile-surori in commun.js, traducerea cu AI in ai.js. */
-const APP_VERSION = 'v13'; // aceeasi ca in sw.js
+const APP_VERSION = 'v14'; // aceeasi ca in sw.js
 const $ = (id) => document.getElementById(id);
 const esc = escapeHtml;
 const gr = (t) => `<span lang="el">${esc(t)}</span>`;
@@ -285,18 +285,29 @@ function buildPhrases(place){
 }
 
 const TRAINERS = {
-  citire:{ kind:'cit', build: buildSounds, title:'Citește greaca', sub:'litere și majuscule' },
-  articol:{ kind:'art', build: buildArticle, title:'ο, η sau το', sub:'genul, cu regula lui' },
-  accent:{ kind:'acc', build: buildAccent, title:'Accentul', sub:'pe ce silabă cade' },
-  plural:{ kind:'plu', build: buildPlural, title:'Pluralul', sub:'ο φίλος, οι φίλοι' },
-  verbe:{ kind:'ver', build: buildVerbs, title:'Verbele', sub:'prezent, trecut, viitor' },
-  numere:{ kind:'num', build: buildNumbers, title:'Numere și ore', sub:'și prețuri în euro' },
-  asculta:{ kind:'asc', build: buildListen, title:'Ascultă', sub:'recunoaște cuvântul' },
-  opuse:{ kind:'ant', build: buildOpposites, title:'Antonime și sinonime', sub:'numai în greacă' },
-  insala:{ kind:'fal', build: buildFalse, title:'Cuvinte care înșală', sub:'seamănă, dar nu sunt' },
-  politete:{ kind:'pol', build: buildPolite, title:'Tu sau dumneavoastră', sub:'εσύ sau εσείς' },
-  expresii:{ kind:'phr', build: ()=> buildPhrases(), title:'Expresii', sub:'de spus și de înțeles' }
+  citire:{ kind:'cit', intro:'Alege cum se citește litera sau cuvântul. Începe de aici dacă nu știi încă alfabetul.', build: buildSounds, title:'Citește greaca', sub:'litere și majuscule' },
+  articol:{ kind:'art', intro:'Alege genul. După răspuns vezi regula: terminația cuvântului îl arată aproape mereu.', build: buildArticle, title:'ο, η sau το', sub:'genul, cu regula lui' },
+  accent:{ kind:'acc', intro:'Alege varianta cu accentul la locul lui. În greacă accentul se scrie și poate schimba sensul.', build: buildAccent, title:'Accentul', sub:'pe ce silabă cade' },
+  plural:{ kind:'plu', intro:'Alege forma de plural. După răspuns vezi după ce tipar se face.', build: buildPlural, title:'Pluralul', sub:'ο φίλος, οι φίλοι' },
+  verbe:{ kind:'ver', intro:'Alege forma potrivită pentru persoană și timp: χθες înseamnă „ieri”, αύριο „mâine”.', build: buildVerbs, title:'Verbele', sub:'prezent, trecut, viitor' },
+  numere:{ kind:'num', intro:'Recunoaște și spune numere, prețuri și ore. Întrebările sunt mereu altele.', build: buildNumbers, title:'Numere și ore', sub:'și prețuri în euro' },
+  asculta:{ kind:'asc', intro:'Asculți un cuvânt și îl alegi pe cel auzit. Îl poți repeta din difuzor.', build: buildListen, title:'Ascultă', sub:'recunoaște cuvântul' },
+  opuse:{ kind:'ant', intro:'Alege opusul sau cuvântul apropiat ca sens. Traducerea apare după răspuns.', build: buildOpposites, title:'Antonime și sinonime', sub:'numai în greacă' },
+  insala:{ kind:'fal', intro:'Cuvinte grecești care seamănă cu unele românești, dar înseamnă altceva.', build: buildFalse, title:'Cuvinte care înșală', sub:'seamănă, dar nu sunt' },
+  politete:{ kind:'pol', intro:'Alege cum vorbești cu fiecare: εσύ cu prietenii, εσείς cu cei mai în vârstă sau necunoscuți.', build: buildPolite, title:'Tu sau dumneavoastră', sub:'εσύ sau εσείς' },
+  expresii:{ kind:'phr', intro:'„Vrei să spui”: alege fraza în greacă. „Ți se spune”: alege ce înseamnă.', build: ()=> buildPhrases(), title:'Expresii', sub:'de spus și de înțeles' }
 };
+
+// un rand de explicatie, numai la prima intalnire cu un exercitiu
+const INTROS = { cuv:'Alege traducerea. Dacă nu o știi, ghicește sau apasă „Nu știu”: cuvântul revine.' };
+Object.values(TRAINERS).forEach(t => { INTROS[t.kind] = t.intro; });
+const cleanIntros = (a) => Array.isArray(a) ? a.filter(k => Object.hasOwn(INTROS, k)) : null;
+function introFor(kind){
+  const seen = readStored(K('intros'), cleanIntros, []);
+  if(seen.includes(kind) || (kind === 'cuv' ? Object.keys(wordStats).length : Object.keys(skills).some(k => k.startsWith(kind + ':')))) return '';
+  writeStored(K('intros'), seen.concat(kind));
+  return `<p class="intro">${esc(INTROS[kind])}</p>`;
+}
 
 /* ---------- voce ---------- */
 let voiceTold = false;
@@ -333,7 +344,7 @@ function renderQuestion(){
   round.answered = false;
   setProgress();
   $('nextBtnBottom').classList.remove('show');
-  card.innerHTML = `
+  card.innerHTML = `${introFor(q.kind)}
     <div class="fisa"><div class="deco"></div>
       <div class="tag-row"><span>${esc(q.label)}</span>${q.tries ? '<span class="retry-tag">încă o dată</span>' : q.kind === 'cuv' && !(wordStats[q.id] && wordStats[q.id].attempts) ? '<span class="retry-tag">cuvânt nou</span>' : ''}<span class="stamp" id="stamp" role="status"></span><button class="skip-btn" id="skipBtn">Nu știu</button></div>
       <div class="prompt-area"><div class="prompt-row"><div class="prompt-word${q.len > 16 ? ' long' : ''}" id="mainWord">${q.main}</div>
@@ -476,7 +487,7 @@ function refreshHome(){
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !homeScreen.hidden) refreshHome(); });
 $('trainers').innerHTML = Object.entries(TRAINERS).filter(([k]) => k !== 'expresii').map(([k, t]) => `<button class="row" data-tr="${k}"><span>${t.title}<small>${t.sub}</small></span></button>`).join('');
 document.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', ()=>{
-  if(b.dataset.tr === 'asculta' && !availableVoices.length){ openSheet('settingsSheet'); $('voiceGroup').open = true; $('voiceGroup').scrollIntoView(); return; }
+  if(b.dataset.tr === 'asculta' && !availableVoices.length){ openGroup('voiceGroup'); return; }
   openExercise(()=> startTrainer(b.dataset.tr));
 }));
 $('goBtn').addEventListener('click', ()=> openExercise(continueWords));
@@ -653,7 +664,7 @@ function renderProgress(){
 }
 
 /* ---------- panouri ---------- */
-const SHEETS = ['settingsSheet','practiceSheet','phraseSheet','aiSheet','addSheet','aaSheet'].map($), MAIN_SHEETS = SHEETS.slice(0, 5);
+const SHEETS = ['settingsSheet','practiceSheet','phraseSheet','aiSheet','addSheet','guideSheet','aaSheet'].map($), MAIN_SHEETS = SHEETS.slice(0, 6);
 SHEETS.forEach(s => { s.inert = true; });
 new MutationObserver(l => l.forEach(({ target }) => { if(target.classList.contains('sheet')) target.inert = !target.classList.contains('show'); })).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class'] });
 let sheetOpener = null;
@@ -667,7 +678,14 @@ function closeSheets(){ while(openSheets().length) closeTopSheet(); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeTopSheet));
 $('openSheetBtn').addEventListener('click', ()=> openSheet('settingsSheet'));
 $('practiceBtn').addEventListener('click', ()=> openSheet('practiceSheet'));
-$('progressBackupBtn').addEventListener('click', ()=>{ openSheet('settingsSheet'); $('dataGroup').open = true; $('dataGroup').scrollIntoView(); });
+$('progressBackupBtn').addEventListener('click', ()=> openGroup('dataGroup'));
+/* ghidul: butoanele din raspunsuri duc direct la locul despre care e vorba */
+$('guideTrainers').innerHTML = Object.values(TRAINERS).map(t => `<p><b>${t.title}:</b> ${esc(t.intro)}</p>`).join('');
+$('guideBtn').addEventListener('click', ()=> openSheet('guideSheet'));
+$('guideRow').addEventListener('click', ()=> openSheet('guideSheet'));
+const openGroup = (id) => { openSheet('settingsSheet'); $(id).open = true; $(id).scrollIntoView(); };
+const GUIDE_GO = { citire: ()=> openExercise(()=> startTrainer('citire')), exersezi: ()=> openSheet('practiceSheet'), cuvinte: ()=> showTab('cuvinte'), date: ()=> openGroup('dataGroup'), voce: ()=> openGroup('voiceGroup') };
+$('guideSheet').addEventListener('click', (e)=>{ const b = e.target.closest('[data-go]'); if(b){ closeSheets(); GUIDE_GO[b.dataset.go](); } });
 function navDepth(){ return (currentTab === 'azi' ? 0 : 1) + (exScreen.hidden ? 0 : 1) + openSheets().length + (aaOpen() ? 1 : 0); }
 function navCloseTop(){
   if(aaOpen()) toggleAa(false); else if(openSheets().length) closeTopSheet(); else if(!exScreen.hidden) closeExercise(); else if(currentTab !== 'azi') showTab('azi'); else return false;

@@ -26,8 +26,9 @@ const { open, check, end } = require('./lib');
         }
       }); return out; }, n)); };
     await look('azi');
+    if(await p.evaluate(() => { const h = document.getElementById('tabTitle'); return h.scrollWidth > h.clientWidth + 1; })) bad.push(['titlul nu incape']);
     for(const t of ['cuvinte', 'vorbeste', 'progres']){ await p.evaluate(t => showTab(t), t); await look(t); }
-    for(const s of ['settingsSheet', 'practiceSheet', 'aiSheet', 'addSheet']){ await p.evaluate(s => { if(s === 'aiSheet') openAiBtn.click(); else openSheet(s); document.querySelectorAll('details').forEach(d => { d.open = true; }); }, s); await look(s); await p.evaluate(() => closeSheets()); }
+    for(const s of ['settingsSheet', 'practiceSheet', 'aiSheet', 'addSheet', 'guideSheet']){ await p.evaluate(s => { if(s === 'aiSheet') openAiBtn.click(); else openSheet(s); document.querySelectorAll('details').forEach(d => { d.removeAttribute('name'); d.open = true; }); }, s); await look(s); await p.evaluate(() => closeSheets()); }
     for(const t of await p.evaluate(() => Object.keys(TRAINERS))){ await p.evaluate(t => { if(!exScreen.hidden) closeExercise(); openExercise(() => startTrainer(t)); document.querySelector('#card [data-i]').click(); }, t); await look(t); }
     check(`${theme}, ${w}px, text ${z * 100}%`, !bad.length && !p.errs.length, [bad.slice(0, 8), p.errs]);
     await p.done();

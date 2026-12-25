@@ -43,6 +43,7 @@
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
   <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-ghid" viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 6 3.500c-1.400.8-2 1.500-2 3"/><path d="M12 19.500v.1"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-9 9M10 6H5v13h13v-5"/></symbol>
 </svg>
@@ -67,6 +68,7 @@
   <header class="home-head">
     <h1 id="tabTitle" lang="el">Ευαγγελισμός</h1>
     <button class="icon-btn aa-open" aria-label="Mărimea textului">Aa</button>
+    <button class="icon-btn" id="guideBtn" aria-label="Ghid: cum se folosește"><svg class="i"><use href="#i-ghid"/></svg></button>
     <button class="icon-btn" id="openSheetBtn" aria-label="Setări"><svg class="i"><use href="#i-set"/></svg></button>
   </header>
 
@@ -323,26 +325,41 @@
         <div class="upload-status" id="exportStatus" role="status"></div>
       </div>
     </details>
-    <details class="sheet-group">
-      <summary>Ajutor</summary>
-      <div class="sheet-section help-text">
-        <h3>Pe scurt</h3>
-        <p><b>Azi</b> pornește runda de cuvinte și exercițiile. <b>Cuvinte</b> e pentru căutat și adăugat. <b>Vorbește</b> are expresii pentru zece situații. <b>Progres</b> arată ce ai învățat.</p>
-        <h3>Planul de azi</h3>
-        <p>Un cuvânt revine cu puțin înainte să-l uiți: cu cât îl știi mai bine, cu atât așteaptă mai mult. Contează numai primul răspuns. Ce ai greșit apare din nou în aceeași rundă.</p>
-        <h3>Culorile</h3>
-        <p><span lang="el"><span class="art art-m">ο</span></span> masculin, <span lang="el"><span class="art art-f">η</span></span> feminin, <span lang="el"><span class="art art-n">το</span></span> neutru. Cuvintele care au numai plural apar cu <span lang="el">οι</span> sau <span lang="el">τα</span>.</p>
-        <h3>Verbele</h3>
-        <p>Greaca de azi nu are infinitiv. În dicționar, verbul stă la „eu”: <span lang="el">γράφω</span> înseamnă „scriu”, iar aici îl găsești la „a scrie”.</p>
-        <h3>Lista ta din fișier</h3>
-        <p>Coloanele „greaca” și „romana” sunt obligatorii. „artikel” primește <span lang="el">ο, η, το, οι, τα</span> sau rămâne gol. Lista se păstrează; un fișier nou o înlocuiește.</p>
-        <h3>De verificat</h3>
-        <p>Cuvintele și expresiile nu au fost citite încă de un vorbitor nativ. Dacă ceva pare greșit, compară cu Glosbe.</p>
-        <h3>Confidențialitate</h3>
-        <p>Aplicația nu trimite progresul nicăieri. Căutarea cu vocea și dictarea trec prin serviciul browserului (Google sau Apple). Traducerea cu Claude trimite textul la Anthropic, numai când o folosești.</p>
-      </div>
-    </details>
+    <button class="row" id="guideRow" style="width:100%;"><span>Ghid<small>cum se folosește aplicația</small></span><svg class="i"><use href="#i-next"/></svg></button>
     <p class="upload-status" style="text-align:center;"><span lang="el">για τον πατέρα Δανιήλ</span> ♥<br><span id="versionLine"></span></p>
+  </div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="guideSheet" role="dialog" aria-label="Ghid">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" data-close aria-label="Înapoi"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title">Ghid</div>
+    <button class="icon-btn aa-open" aria-label="Mărimea textului">Aa</button>
+  </div>
+  <div class="sheet-body-scroll">
+    <div class="lab">La început</div>
+    <details class="sheet-group" name="ghid"><summary>Cum încep?</summary><div class="help-text"><p>1. În fila <b>Azi</b>, apasă butonul mare. Pornește o rundă scurtă de cuvinte.<br>2. Alege răspunsul. Vezi imediat dacă e bun.<br>3. Apasă „Mai departe”. La sfârșit vezi ce ai de ținut minte.</p><p>Nu știi încă literele? Începe cu exercițiul „Citește greaca”.</p><button class="btn-block full" data-go="citire"><span>Citește greaca</span><svg class="i"><use href="#i-next"/></svg></button></div></details>
+    <details class="sheet-group" name="ghid"><summary>Ce e în fiecare filă?</summary><div class="help-text"><p><b>Azi:</b> runda zilei și celelalte exerciții.<br><b>Cuvinte:</b> cauți un cuvânt, îl asculți sau îl adaugi pe al tău.<br><b>Vorbește:</b> fraze pentru zece situații, de la tavernă la biserică.<br><b>Progres:</b> ce ai învățat până acum.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>Cum instalez aplicația?</summary><div class="help-text"><p><b>Android, în Chrome:</b> meniul cu trei puncte, apoi „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.<br><b>iPhone, în Safari:</b> „Distribuie”, apoi „Adaugă pe ecranul principal”.</p><p>După prima deschidere merge și fără internet.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>Cum fac textul mai mare?</summary><div class="help-text"><p>Apasă „Aa”, sus în orice ecran, apoi „A+”. Tema întunecată e în Setări, la Aspect.</p></div></details>
+    <div class="lab">Când exersezi</div>
+    <details class="sheet-group" name="ghid"><summary>Ce fac când greșesc sau nu știu?</summary><div class="help-text"><p>Nimic special. Cuvântul revine peste câteva întrebări, în aceeași rundă, apoi în zilele următoare.</p><p>Dacă nu știi deloc, apasă „Nu știu”: vezi răspunsul, iar cuvântul se socotește ca greșit. Greșelile se adună la „Greșeli de reluat” și ies de acolo când răspunzi corect.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>Ce înseamnă planul de azi?</summary><div class="help-text"><p>Fiecare cuvânt revine cu puțin înainte să-l uiți. Cu cât îl știi mai bine, cu atât revine mai rar. Se socotește numai primul răspuns dintr-o rundă.</p><p>Când planul e gata, te poți opri până mâine.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>Cum schimb nivelul sau câte cuvinte noi primesc?</summary><div class="help-text"><p>În fila Azi, la „Ce exersezi”, alegi nivelurile, direcția traducerii și câte cuvinte noi vrei pe zi.</p><button class="btn-block full" data-go="exersezi"><span>Ce exersezi</span><svg class="i"><use href="#i-next"/></svg></button></div></details>
+    <details class="sheet-group" name="ghid"><summary>La ce folosește fiecare exercițiu?</summary><div class="help-text"><div id="guideTrainers"></div></div></details>
+    <details class="sheet-group" name="ghid"><summary>Ce înseamnă culorile?</summary><div class="help-text"><p><span lang="el"><span class="art art-m">ο</span></span> masculin, <span lang="el"><span class="art art-f">η</span></span> feminin, <span lang="el"><span class="art art-n">το</span></span> neutru. Cuvintele folosite numai la plural au <span lang="el">οι</span> sau <span lang="el">τα</span>.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>De ce verbele sunt la „eu”?</summary><div class="help-text"><p>Greaca de azi nu are infinitiv. În dicționar, verbul stă la „eu”: <span lang="el">γράφω</span> înseamnă „scriu”, iar aici îl găsești la „a scrie”.</p></div></details>
+    <div class="lab">Cuvintele tale</div>
+    <details class="sheet-group" name="ghid"><summary>Cum adaug un cuvânt?</summary><div class="help-text"><p>Caută-l în fila Cuvinte. Dacă lipsește, apare un buton cu care îl adaugi în lista ta: scrii traducerea și alegi articolul.</p><p>Ca să-l primești în runde, alege „Cuvintele mele” la „Ce exersezi”.</p><button class="btn-block full" data-go="cuvinte"><span>Fila Cuvinte</span><svg class="i"><use href="#i-next"/></svg></button></div></details>
+    <details class="sheet-group" name="ghid"><summary>Pot încărca o listă întreagă?</summary><div class="help-text"><p>Da, din Excel sau CSV. Coloanele „greaca” și „romana” sunt obligatorii; „artikel” primește <span lang="el">ο, η, το, οι, τα</span> sau rămâne gol. Lista se păstrează, iar un fișier nou o înlocuiește.</p><button class="btn-block full" data-go="date"><span>Backup și fișiere</span><svg class="i"><use href="#i-next"/></svg></button></div></details>
+    <div class="lab">Când ceva nu merge</div>
+    <details class="sheet-group" name="ghid"><summary>De ce nu se aude nimic?</summary><div class="help-text"><p>De obicei lipsește vocea grecească din telefon. Pașii pentru Android, iPhone și Windows sunt în Setări, la Voce. Verifică și volumul de acolo.</p><button class="btn-block full" data-go="voce"><span>Setări, Voce</span><svg class="i"><use href="#i-next"/></svg></button></div></details>
+    <details class="sheet-group" name="ghid"><summary>De ce nu merge microfonul?</summary><div class="help-text"><p>Căutarea cu vocea are nevoie de internet și de permisiunea pentru microfon. Unele browsere nu o au deloc; atunci butoanele nu apar.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>Cum mut progresul pe alt telefon?</summary><div class="help-text"><p>1. Pe telefonul vechi: Setări, „Backup și fișiere”, „Salvează un backup”.<br>2. Trimite-ți fișierul, de exemplu prin e-mail.<br>3. Pe telefonul nou: în același loc, „Importă și unește progresul”.</p><p>Fă un backup din când în când: progresul stă numai pe telefon și se pierde dacă ștergi datele browserului.</p><button class="btn-block full" data-go="date"><span>Backup și fișiere</span><svg class="i"><use href="#i-next"/></svg></button></div></details>
+    <details class="sheet-group" name="ghid"><summary>Am găsit o greșeală într-un cuvânt</summary><div class="help-text"><p>Se poate: textele nu au fost citite încă de un vorbitor nativ. Compară cu Glosbe, din săgeata de lângă cuvânt, și spune-i celui care ți-a dat aplicația.</p></div></details>
+    <div class="lab">Bine de știut</div>
+    <details class="sheet-group" name="ghid"><summary>Ce date pleacă de pe telefon?</summary><div class="help-text"><p>Progresul, niciodată. Căutarea cu vocea și dictarea trec prin serviciul browserului (Google sau Apple), la fel și vocile marcate „rețea”. Traducerea cu Claude trimite textul la Anthropic, numai când o folosești.</p></div></details>
+    <details class="sheet-group" name="ghid"><summary>Trebuie să plătesc ceva?</summary><div class="help-text"><p>Nu. Singura excepție e „Traducere cu Claude”, din fila Vorbește: cere o cheie a ta, plătită direct la Anthropic. Restul merge fără ea.</p></div></details>
   </div>
 </div>
 
